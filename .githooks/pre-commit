@@ -1,0 +1,2 @@
+#!/bin/sh
+./mvnw -q compile spotless:check pmd:check
