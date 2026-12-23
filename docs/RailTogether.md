@@ -3,28 +3,28 @@ Die App sucht nach passenden Zugverbindungen für Personen, die von getrennten S
 
 ## Ziel und Umfang
 **Ziel**
->Ich suche Zugverbindungen von zwei Startorten (A und B) zu einem gemeinsamen Treffpunkt D und erhalte passende Verbindungen, deren Ankunftszeiten möglichst nah beieinanderliegen und die Wartezeit begrenzt ist.
+>Ich suche Zugverbindungen von zwei Startorten (A und B) zu einem gemeinsamen Treffpunkt D und erhalte passende Verbindungen, deren Ankunftszeiten möglichst nah beieinanderliegen und bei denen die Wartezeit begrenzt ist.
 
 **Must-have**
 * **Eingabe:** Start A, Start B, Treffpunkt D, dazu Datum und späteste Ankunft sowie die maximale Wartezeit.
-* **Ergebnis:** eine Liste von bis zu 10 Paaren, jedes Paar besteht aus zwei Verbindungen. Pro Person Abfahrt, Ankunft, Fahrtdauer und Zugnummer und zusätzlich die Wartezeit (Abstand der Ankünfte)
-* **Reisedetails:** Zwei Verbindungen mit Umstiegen.
-* **Matching:** Aus den Ergebnislisten von A und B werden Paare gebildet, die innerhalb der maximalen Wartezeit liegen. Gibt es kein Paar in der Wartezeit, dann die nächstbesten Paare mit ihrer tatsächlichen Wartezeit. Sortierung nach kleinster Wartezeit und dann kleinste Summe der Fahrtdauern. Reine Funktion mit Tests.
-* **Umweg-filter:** Verbindungen, die für eine Person deutlich länger dauern als ihre schnellste gefundene Verbindung, werden vor dem Matching aussortiert (Faktor einstellbar, Standard 1,3)
+* **Ergebnis:** eine Liste von bis zu 10 Paaren, jedes Paar besteht aus zwei Verbindungen. Pro Person Abfahrt, Ankunft, Fahrtdauer und Zugnummer und zusätzlich die Wartezeit (Abstand der Ankünfte).
+* **Reisedetails:** Anzeige beider Verbindungen mit ihren Umstiegen.
+* **Matching:** Aus den Ergebnislisten von A und B werden Paare gebildet, die innerhalb der maximalen Wartezeit liegen. Gibt es kein Paar innerhalb der Wartezeit, dann die nächstbesten Paare mit ihrer tatsächlichen Wartezeit. Sortierung nach kleinster Wartezeit und dann kleinster Summe der Fahrtdauern. Reine Funktion mit Tests.
+* **Umwegfilter:** Verbindungen, die für eine Person deutlich länger dauern als ihre schnellste gefundene Verbindung, werden vor dem Matching aussortiert (Faktor einstellbar, Standard 1,3).
 
 **Nice-to-have**
 * Zugverbindungen speichern
 * Reiseliste anzeigen
 * Suchergebnis filtern
 * Zugpreis anzeigen
-* Buchungslink: Zwei Links, einer pro Person. EVA-Nummer wird gebraucht. Das gilt zunächst nur für Deutschland.
+* Buchungslink: Zwei Links, einer pro Person. Die EVA-Nummer wird gebraucht. Das gilt zunächst nur für Deutschland.
 
 **Später**
-* Gemeinsame Weiterfahrt ab dem Treffpunkt (z.B. Köln → Remagen mit der RB): zweite Suche ab der späteren Ankunft plus Umstiegszeit. Braucht eine Provider-Suche mit Abfahrtszeit.
+* Gemeinsame Weiterfahrt ab dem Treffpunkt (z. B. Köln → Remagen mit der RB): zweite Suche ab der späteren Ankunft plus Umstiegszeit. Braucht eine Provider-Suche mit Abfahrtszeit.
 * Eine Regel für Live-Daten (realTime) kommt später, wenn echte Antworten zeigen, ob sie nötig ist.
 
 ## Use Cases
-* UC1: Nutzer gibt Start A, Start B und Treffpunkt D ein → bekommt Ergebnisliste.
+* UC1: Nutzer gibt Start A, Start B und Treffpunkt D ein → bekommt die Ergebnisliste
 * UC2: Nutzer klickt auf ein Verbindungspaar → sieht Reisedetails
 * UC3: Nutzer klickt auf den Link (ein Link pro Person) → Seite des Zuganbieters öffnet sich
 * UC4: Nutzer speichert ein Verbindungspaar → ein Verbindungspaar landet auf der Reiseliste
@@ -52,10 +52,10 @@ GET `api.transitous.org/api/v6/plan`
 * pageCursor
 * searchWindow=[number] (Sekunden)
 
-Für nur Direktverbindungen `maxTransfers=0` setzen
+Nur für Direktverbindungen `maxTransfers=0` setzen.
 
 ### Relevante Felder
-* **Geocode**
+* **geocode**
   * id
   * name
   * lat
@@ -88,7 +88,7 @@ Für nur Direktverbindungen `maxTransfers=0` setzen
 **text** `string` required
 ### Response
 **200**
-```
+```json
 [
     {
     "id": string,
@@ -96,18 +96,18 @@ Für nur Direktverbindungen `maxTransfers=0` setzen
     "lat": double,
     "lon": double
     },
-    ...,
+    ...
 ]
 ```
 **400** Bad Request
-```
+```json
 {
   "error": "string"
 }
 ```
 
 **500** Internal Server Error
-```
+```json
 {
   "error": "string"
 }
@@ -129,7 +129,7 @@ ___
 **maxTransfers** `integer`
 ### Response
 **200**
-```
+```json
 {
   "pairs": [
     {
@@ -151,14 +151,14 @@ ___
 }
 ```
 **400** Bad Request
-```
+```json
 {
   "error": "string"
 }
 ```
 
 **500** Internal Server Error
-```
+```json
 {
   "error": "string"
 }
@@ -166,37 +166,118 @@ ___
 
 ## Datenmodell
 ### Transitous DTOs
-**GeocodeDto** (String id, String name, double lat, double lon)
 
-**PlaceDto** (String stopId, String name, double lat, double lon) <br>
-**LegDto** (String mode, PlaceDto from, PlaceDto to, Instant startTime, Instant endTime, Instant scheduledStartTime, Instant scheduledEndTime, String tripShortName, boolean cancelled, boolean realTime) <br>
-**ItineraryDto** (int duration, Instant startTime, Instant endTime, int transfers, List<LegDto> legs) <br> 
-**PlanResponseDto** (List<ItineraryDto> itineraries, String previousPageCursor, String nextPageCursor)
+```java
+record GeocodeDto(String id, String name, double lat, double lon) {}
+
+record PlaceDto(String stopId, String name, double lat, double lon) {}
+
+record LegDto(
+    String mode,
+    PlaceDto from,
+    PlaceDto to,
+    Instant startTime,
+    Instant endTime,
+    Instant scheduledStartTime,
+    Instant scheduledEndTime,
+    String tripShortName,
+    boolean cancelled,
+    boolean realTime
+) {}
+
+record ItineraryDto(
+    int duration,
+    Instant startTime,
+    Instant endTime,
+    int transfers,
+    List<LegDto> legs
+) {}
+
+record PlanResponseDto(
+    List<ItineraryDto> itineraries,
+    String previousPageCursor,
+    String nextPageCursor
+) {}
+```
 
 ### Domain Models
-**Station** (String id, String name, double lat, double lon, Integer eva) <br>
-**Leg** (String mode, Station from, Station to, Instant startTime, Instant endTime, Instant scheduledStartTime, Instant scheduledEndTime, String tripShortName, boolean cancelled, boolean realTime) <br>
-**Connection** (Instant startTime, Instant endTime, int transfers, List<Leg> legs) Duration duration() <br>
-**ConnectionPair** (Connection connectionA, Connection connectionB) Duration waitingTime() Duration totalDuration() <br>
-**SearchRequest** (String fromIdA, String fromIdB, String toId, Instant latestArrival, Duration maxWaitingTime, int maxTransfers, Duration searchWindow) <br>
+
+```java
+record Station(String id, String name, double lat, double lon, Integer eva) {}
+
+record Leg(
+    String mode,
+    Station from,
+    Station to,
+    Instant startTime,
+    Instant endTime,
+    Instant scheduledStartTime,
+    Instant scheduledEndTime,
+    String tripShortName,
+    boolean cancelled,
+    boolean realTime
+) {}
+
+record Connection(
+    Instant startTime,
+    Instant endTime,
+    int transfers,
+    List<Leg> legs
+) {
+    Duration duration() { ... }
+}
+
+record ConnectionPair(Connection connectionA, Connection connectionB) {
+    Duration waitingTime() { ... }
+    Duration totalDuration() { ... }
+}
+
+record SearchRequest(
+    String fromIdA,
+    String fromIdB,
+    String toId,
+    Instant latestArrival,
+    Duration maxWaitingTime,
+    int maxTransfers,
+    Duration searchWindow
+) {}
+```
 
 `totalDuration()` ist die Summe beider Fahrtdauern.
 
 ### Domain Matching
-**PairMatcher** () List<ConnectionPair> match(List<Connection> connectionsA, List<Connection> connectionsB, Duration maxWaitingTime) <br>
-**ConnectionFilter** () List<Connection> filter(List<Connection> connections, double maxDetourFactor) <br>
 
-`PairMatcher` liefert höchstens MAX_PAIR_RESULT Paare (10). Liegen Paare innerhalb der maximalen Wartezeit, kommen nur diese (höchstens 10). Liegt keins innerhalb, kommen die 10 mit der kleinsten Wartezeit, jeweils mit ihrer tatsächlichen Wartezeit.
+`PairMatcher`
 
-`ConnectionFilter` in dieser Reihenfolge: Stornierte entfernen, Duplikate entfernen, Umwege entfernen. Duplikate: von mehreren Duplikaten bleibt die Erste. Zwei Verbindungen sind Duplikate, wenn sie in allen Teilstrecken (in gleicher Reihenfolge) derselbe tripShortName und dieselbe geplante Abfahrt (scheduledStartTime) haben. Storniert: mindestens eine Teilstrecke hat cancelled = true.
-Umweg: Dauer größer als die der schnellsten verbleibenden Verbindung × Faktor<br>
+```java
+List<ConnectionPair> match(List<Connection> connectionsA, List<Connection> connectionsB, Duration maxWaitingTime)
+```
 
-### Domain Ports (Interface)
-**ConnectionProvider** () List<Connection> findConnections(String fromId, String toId, Duration searchWindow, Instant latestArrival, int maxTransfers) <br>
+`ConnectionFilter`
+
+```java
+List<Connection> filter(List<Connection> connections, double maxDetourFactor)
+```
+
+`PairMatcher` liefert höchstens MAX_PAIR_RESULT Paare (10). Liegen Paare innerhalb der maximalen Wartezeit, kommen nur diese (höchstens 10). Liegt keins innerhalb, kommen die 10 mit der kleinsten Wartezeit, jeweils mit ihrer tatsächlichen Wartezeit. Sortiert wird nach kleinster Wartezeit, dann nach kleinster Summe der Fahrtdauern.
+
+`ConnectionFilter` in dieser Reihenfolge: Stornierte entfernen, Duplikate entfernen, Umwege entfernen. Duplikate: von mehreren Duplikaten bleibt die erste. Zwei Verbindungen sind Duplikate, wenn sie in allen Teilstrecken (in gleicher Reihenfolge) denselben tripShortName und dieselbe geplante Abfahrt (scheduledStartTime) haben. Storniert: mindestens eine Teilstrecke hat cancelled = true. Umweg: Dauer größer als die der schnellsten verbleibenden Verbindung × Faktor.
+
+### Domain Ports
+
+`ConnectionProvider` 
+
+```java
+List<Connection> findConnections(String fromId, String toId, Duration searchWindow, Instant latestArrival, int maxTransfers)
+```
 
 `ConnectionProvider` liefert nur Verbindungen mit endTime ≤ latestArrival und frühestens latestArrival − searchWindow.
 
-**StationProvider** () List<Station> searchStations(String query)
+`StationProvider`
+
+```java
+List<Station> searchStations(String query)
+```
 
 ## Schichten
 ### api
@@ -209,9 +290,11 @@ ApiExceptionHandler
 ```
 
 ### service
+
+`SearchService`
+
 ```
-SearchService
-SearchService.search(SearchRequest) liefert List<ConnectionPair>
+search(SearchRequest) liefert List<ConnectionPair>
 
 Ablauf:
 1. ConnectionProvider.findConnections für A -> Treffpunkt
@@ -243,10 +326,10 @@ SavedTripEntity, SavedTripRepository
 ```
 
 ## Standardwerte
-* Standardwert für `searchWindow` sind 3600 Sekunden 
-* Standardwert für `maxWaitingTime` sind 30 Minuten 
-* Standardwert für `maxTransfers` sind 1 Umstieg
-* Standardwert für `maxDetourFactor` ist 1,3. Konfiguration (application.properties)
+* Standardwert für `searchWindow` ist 3600 Sekunden 
+* Standardwert für `maxWaitingTime` ist 30 Minuten 
+* Standardwert für `maxTransfers` ist 1 Umstieg
+* Standardwert für `maxDetourFactor` ist 1,3 (Konfiguration in application.properties)
 * maximale Anzahl Paare: 10
 
 ## Glossar
