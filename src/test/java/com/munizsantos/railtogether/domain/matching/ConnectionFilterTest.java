@@ -30,6 +30,22 @@ class ConnectionFilterTest {
         assertThat(filter.filter(List.of(cancelled, active), MAX_DETOUR_FACTOR)).containsExactly(active);
     }
 
+    @Test
+    void keepsOnlyFirstOfDuplicateConnections() {
+        var first = connection(leg("RE1", "A", "B", 0, 60, false));
+        var second = connection(delayed(leg("RE1", "A", "B", 0, 60, false)));
+
+        assertThat(filter.filter(List.of(first, second), MAX_DETOUR_FACTOR)).containsExactly(first);
+    }
+
+    @Test
+    void keepsSecondDuplicateIfFirstIsCancelled() {
+        var first = connection(leg("RE1", "A", "B", 0, 60, true));
+        var second = connection(delayed(leg("RE1", "A", "B", 0, 60, false)));
+
+        assertThat(filter.filter(List.of(first, second), MAX_DETOUR_FACTOR)).containsExactly(second);
+    }
+
     private Station station(String name) {
         return new Station(name.toLowerCase(), name, 0, 0, null);
     }
@@ -54,5 +70,19 @@ class ConnectionFilterTest {
         Instant startTime = legs[0].startTime();
         Instant endTime = legs[legs.length - 1].endTime();
         return new Connection(startTime, endTime, legs.length - 1, List.of(legs));
+    }
+
+    private Leg delayed(Leg leg) {
+        return new Leg(
+                leg.mode(),
+                leg.from(),
+                leg.to(),
+                leg.startTime().plus(Duration.ofMinutes(15)),
+                leg.endTime().plus(Duration.ofMinutes(15)),
+                leg.scheduledStartTime(),
+                leg.scheduledEndTime(),
+                leg.tripShortName(),
+                leg.cancelled(),
+                leg.realTime());
     }
 }
