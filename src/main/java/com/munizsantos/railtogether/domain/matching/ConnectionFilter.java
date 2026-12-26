@@ -6,13 +6,15 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.Set;
 
 public class ConnectionFilter {
 
     public List<Connection> filter(List<Connection> connections, double maxDetourFactor) {
         List<Connection> active = removeCancelled(connections);
-        return removeDuplicates(active);
+        List<Connection> unique = removeDuplicates(active);
+        return removeDetours(unique, maxDetourFactor);
     }
 
     private List<Connection> removeCancelled(List<Connection> connections) {
@@ -32,6 +34,21 @@ public class ConnectionFilter {
         }
 
         return result;
+    }
+
+    private List<Connection> removeDetours(List<Connection> connections, double maxDetourFactor) {
+        OptionalLong fastest =
+                connections.stream().mapToLong(c -> c.duration().toSeconds()).min();
+
+        if (fastest.isEmpty()) {
+            return List.of();
+        }
+
+        double maxSeconds = fastest.getAsLong() * maxDetourFactor;
+
+        return connections.stream()
+                .filter(c -> c.duration().toSeconds() <= maxSeconds)
+                .toList();
     }
 
     private record LegKey(String tripShortName, Instant scheduledStartTime) {}
