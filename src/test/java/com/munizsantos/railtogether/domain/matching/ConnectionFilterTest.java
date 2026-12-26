@@ -46,6 +46,30 @@ class ConnectionFilterTest {
         assertThat(filter.filter(List.of(first, second), MAX_DETOUR_FACTOR)).containsExactly(second);
     }
 
+    @Test
+    void removesConnectionExceedingDetourFactor() {
+        var fastest = connection(leg("RE1", "A", "B", 0, 60, false));
+        var tooSlow = connection(leg("RE2", "A", "B", 0, 180, false));
+
+        assertThat(filter.filter(List.of(tooSlow, fastest), MAX_DETOUR_FACTOR)).containsExactly(fastest);
+    }
+
+    @Test
+    void keepsConnectionExactlyAtDetourLimit() {
+        var fastest = connection(leg("RE1", "A", "B", 0, 60, false));
+        var slow = connection(leg("RE2", "A", "B", 0, 78, false));
+
+        assertThat(filter.filter(List.of(slow, fastest), MAX_DETOUR_FACTOR)).containsExactly(slow, fastest);
+    }
+
+    @Test
+    void ignoresCancelledConnectionWhenDeterminingFastest() {
+        var cancelled = connection(leg("RE1", "A", "B", 0, 60, true));
+        var active = connection(leg("RE2", "A", "B", 0, 90, false));
+
+        assertThat(filter.filter(List.of(cancelled, active), MAX_DETOUR_FACTOR)).containsExactly(active);
+    }
+
     private Station station(String name) {
         return new Station(name.toLowerCase(), name, 0, 0, null);
     }
