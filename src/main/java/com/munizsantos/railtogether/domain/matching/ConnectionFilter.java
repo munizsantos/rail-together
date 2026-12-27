@@ -51,11 +51,15 @@ public class ConnectionFilter {
                 .toList();
     }
 
-    private record LegKey(String tripShortName, Instant scheduledStartTime) {}
+    private record LegKey(String tripShortName, Instant scheduledStartTime, String fromName, String toName) {}
 
     private List<LegKey> keyOf(Connection connection) {
         return connection.legs().stream()
-                .map(leg -> new LegKey(leg.tripShortName(), leg.scheduledStartTime()))
+                .map(leg -> new LegKey(
+                        leg.tripShortName(),
+                        leg.scheduledStartTime(),
+                        leg.from().name(),
+                        leg.to().name()))
                 .toList();
     }
 }
