@@ -47,6 +47,14 @@ class ConnectionFilterTest {
     }
 
     @Test
+    void keepsBothConnectionsIfDestinationDiffers() {
+        var toB = connection(leg("RE1", "A", "B", 0, 60, false));
+        var toC = connection(leg("RE1", "A", "C", 0, 60, false));
+
+        assertThat(filter.filter(List.of(toB, toC), MAX_DETOUR_FACTOR)).containsExactly(toB, toC);
+    }
+
+    @Test
     void removesConnectionExceedingDetourFactor() {
         var fastest = connection(leg("RE1", "A", "B", 0, 60, false));
         var tooSlow = connection(leg("RE2", "A", "B", 0, 180, false));

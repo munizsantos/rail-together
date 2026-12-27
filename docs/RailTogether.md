@@ -261,7 +261,7 @@ List<Connection> filter(List<Connection> connections, double maxDetourFactor)
 
 `PairMatcher` liefert höchstens MAX_PAIR_RESULT Paare (10). Liegen Paare innerhalb der maximalen Wartezeit, kommen nur diese (höchstens 10). Liegt keins innerhalb, kommen die 10 mit der kleinsten Wartezeit, jeweils mit ihrer tatsächlichen Wartezeit. Sortiert wird nach kleinster Wartezeit, dann nach kleinster Summe der Fahrtdauern.
 
-`ConnectionFilter` in dieser Reihenfolge: Stornierte entfernen, Duplikate entfernen, Umwege entfernen. Duplikate: von mehreren Duplikaten bleibt die erste. Zwei Verbindungen sind Duplikate, wenn sie in allen Teilstrecken (in gleicher Reihenfolge) denselben tripShortName und dieselbe geplante Abfahrt (scheduledStartTime) haben. Storniert: mindestens eine Teilstrecke hat cancelled = true. Umweg: Dauer größer als die der schnellsten verbleibenden Verbindung × Faktor.
+`ConnectionFilter` in dieser Reihenfolge: Stornierte entfernen, Duplikate entfernen, Umwege entfernen. Duplikate: von mehreren Duplikaten bleibt die erste. Zwei Verbindungen sind Duplikate, wenn sie in allen Teilstrecken (in gleicher Reihenfolge) denselben tripShortName, dieselbe geplante Abfahrt (scheduledStartTime), denselben Start (from) und dasselbe Ziel (to) haben. `from` und `to` werden über den Namen verglichen, weil sich die `stopId` je nach Gleis oder Fahrplanjahr ändern kann. Storniert: mindestens eine Teilstrecke hat cancelled = true. Umweg: Dauer größer als die der schnellsten verbleibenden Verbindung × Faktor.
 
 ### Domain Ports
 
