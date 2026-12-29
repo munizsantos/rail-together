@@ -10,7 +10,10 @@ public class PairMatcher {
 
     public List<ConnectionPair> match(
             List<Connection> connectionsA, List<Connection> connectionsB, Duration maxWaitingTime) {
-        return buildPairs(connectionsA, connectionsB);
+        List<ConnectionPair> allPairs = buildPairs(connectionsA, connectionsB);
+        return allPairs.stream()
+                .filter(connectionPair -> connectionPair.waitingTime().compareTo(maxWaitingTime) <= 0)
+                .toList();
     }
 
     private List<ConnectionPair> buildPairs(List<Connection> connectionsA, List<Connection> connectionsB) {
