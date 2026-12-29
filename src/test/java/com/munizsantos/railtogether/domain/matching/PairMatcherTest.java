@@ -38,6 +38,26 @@ class PairMatcherTest {
                         new ConnectionPair(a2, b2));
     }
 
+    @Test
+    void returnsOnlyPairsWithinMaxWaitingTime() {
+        var a1 = arrivingAt(70);
+        var a2 = arrivingAt(100);
+        var b1 = arrivingAt(60);
+        var b2 = arrivingAt(65);
+
+        assertThat(matcher.match(List.of(a1, a2), List.of(b1, b2), MAX_WAITING_TIME))
+                .containsExactlyInAnyOrder(new ConnectionPair(a1, b1), new ConnectionPair(a1, b2));
+    }
+
+    @Test
+    void includesPairWithWaitingTimeEqualToMax() {
+        var a = arrivingAt(90);
+        var b = arrivingAt(60);
+
+        assertThat(matcher.match(List.of(a), List.of(b), MAX_WAITING_TIME))
+                .containsExactlyInAnyOrder(new ConnectionPair(a, b));
+    }
+
     private static Connection arrivingAt(int arrival) {
         return ride(0, arrival);
     }
