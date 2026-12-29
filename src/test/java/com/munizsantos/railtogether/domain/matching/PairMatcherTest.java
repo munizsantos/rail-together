@@ -58,6 +58,21 @@ class PairMatcherTest {
                 .containsExactlyInAnyOrder(new ConnectionPair(a, b));
     }
 
+    @Test
+    void returnsAllPairsWhenNoneIsWithinMaxWaitingTime() {
+        var a1 = arrivingAt(65);
+        var a2 = arrivingAt(60);
+        var b1 = arrivingAt(105);
+        var b2 = arrivingAt(100);
+
+        assertThat(matcher.match(List.of(a1, a2), List.of(b1, b2), MAX_WAITING_TIME))
+                .containsExactlyInAnyOrder(
+                        new ConnectionPair(a1, b1),
+                        new ConnectionPair(a1, b2),
+                        new ConnectionPair(a2, b1),
+                        new ConnectionPair(a2, b2));
+    }
+
     private static Connection arrivingAt(int arrival) {
         return ride(0, arrival);
     }
