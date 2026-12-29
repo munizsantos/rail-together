@@ -8,13 +8,15 @@ import com.munizsantos.railtogether.domain.model.Connection;
 import com.munizsantos.railtogether.domain.model.ConnectionPair;
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class PairMatcherTest {
 
-    private final PairMatcher matcher = new PairMatcher();
-
     private static final Duration MAX_WAITING_TIME = Duration.ofMinutes(30);
+
+    private final PairMatcher matcher = new PairMatcher();
 
     @Test
     void returnsEmptyListWhenOneListIsEmpty() {
@@ -59,7 +61,7 @@ class PairMatcherTest {
     }
 
     @Test
-    void returnsAllPairsWhenNoneIsWithinMaxWaitingTime() {
+    void fallsBackToAllPairsWhenNoneIsWithinMaxWaitingTime() {
         var a1 = arrivingAt(65);
         var a2 = arrivingAt(60);
         var b1 = arrivingAt(105);
@@ -96,6 +98,32 @@ class PairMatcherTest {
 
         assertThat(matcher.match(List.of(a), List.of(bSlow, bFast), MAX_WAITING_TIME))
                 .containsExactly(new ConnectionPair(a, bFast), new ConnectionPair(a, bSlow));
+    }
+
+    @Test
+    void returnsAtMostTenPairs() {
+        var a = arrivingAt(60);
+        var slowestB = arrivingAt(70);
+        var connectionsB = Stream.concat(
+                        Stream.of(slowestB), IntStream.range(0, 10).mapToObj(i -> arrivingAt(60 + i)))
+                .toList();
+
+        assertThat(matcher.match(List.of(a), connectionsB, MAX_WAITING_TIME))
+                .hasSize(10)
+                .doesNotContain(new ConnectionPair(a, slowestB));
+    }
+
+    @Test
+    void returnsTenClosestPairsInFallback() {
+        var slowestA = arrivingAt(150);
+        var connectionsA = Stream.concat(
+                        Stream.of(slowestA), IntStream.range(0, 10).mapToObj(i -> arrivingAt(100 + i)))
+                .toList();
+        var b = arrivingAt(60);
+
+        assertThat(matcher.match(connectionsA, List.of(b), MAX_WAITING_TIME))
+                .hasSize(10)
+                .doesNotContain(new ConnectionPair(slowestA, b));
     }
 
     private static Connection arrivingAt(int arrival) {
