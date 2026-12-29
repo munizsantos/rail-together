@@ -4,18 +4,23 @@ import com.munizsantos.railtogether.domain.model.Connection;
 import com.munizsantos.railtogether.domain.model.ConnectionPair;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class PairMatcher {
+
+    private static final Comparator<ConnectionPair> BY_WAITING_THEN_DURATION =
+            Comparator.comparing(ConnectionPair::waitingTime).thenComparing(ConnectionPair::totalDuration);
 
     public List<ConnectionPair> match(
             List<Connection> connectionsA, List<Connection> connectionsB, Duration maxWaitingTime) {
         List<ConnectionPair> allPairs = buildPairs(connectionsA, connectionsB);
         List<ConnectionPair> filtered = allPairs.stream()
-                .filter(connectionPair -> connectionPair.waitingTime().compareTo(maxWaitingTime) <= 0)
+                .filter(pair -> pair.waitingTime().compareTo(maxWaitingTime) <= 0)
                 .toList();
+        List<ConnectionPair> candidates = filtered.isEmpty() ? allPairs : filtered;
 
-        return filtered.isEmpty() ? allPairs : filtered;
+        return candidates.stream().sorted(BY_WAITING_THEN_DURATION).toList();
     }
 
     private List<ConnectionPair> buildPairs(List<Connection> connectionsA, List<Connection> connectionsB) {
