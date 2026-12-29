@@ -73,6 +73,31 @@ class PairMatcherTest {
                         new ConnectionPair(a2, b2));
     }
 
+    @Test
+    void sortsByShortestWaitingTimeFirst() {
+        var a1 = arrivingAt(80);
+        var a2 = arrivingAt(75);
+        var b1 = arrivingAt(60);
+        var b2 = arrivingAt(70);
+
+        assertThat(matcher.match(List.of(a1, a2), List.of(b1, b2), MAX_WAITING_TIME))
+                .containsExactly(
+                        new ConnectionPair(a2, b2), // 5 min
+                        new ConnectionPair(a1, b2), // 10 min
+                        new ConnectionPair(a2, b1), // 15 min
+                        new ConnectionPair(a1, b1)); // 20 min
+    }
+
+    @Test
+    void sortsByTotalDurationWhenWaitingTimeIsEqual() {
+        var a = ride(0, 60);
+        var bSlow = ride(0, 90);
+        var bFast = ride(30, 90);
+
+        assertThat(matcher.match(List.of(a), List.of(bSlow, bFast), MAX_WAITING_TIME))
+                .containsExactly(new ConnectionPair(a, bFast), new ConnectionPair(a, bSlow));
+    }
+
     private static Connection arrivingAt(int arrival) {
         return ride(0, arrival);
     }
