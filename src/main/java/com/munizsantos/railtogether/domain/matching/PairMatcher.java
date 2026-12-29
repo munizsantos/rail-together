@@ -9,6 +9,8 @@ import java.util.List;
 
 public class PairMatcher {
 
+    private static final int MAX_PAIR_RESULT = 10;
+
     private static final Comparator<ConnectionPair> BY_WAITING_THEN_DURATION =
             Comparator.comparing(ConnectionPair::waitingTime).thenComparing(ConnectionPair::totalDuration);
 
@@ -20,7 +22,10 @@ public class PairMatcher {
                 .toList();
         List<ConnectionPair> candidates = filtered.isEmpty() ? allPairs : filtered;
 
-        return candidates.stream().sorted(BY_WAITING_THEN_DURATION).toList();
+        return candidates.stream()
+                .sorted(BY_WAITING_THEN_DURATION)
+                .limit(MAX_PAIR_RESULT)
+                .toList();
     }
 
     private List<ConnectionPair> buildPairs(List<Connection> connectionsA, List<Connection> connectionsB) {
