@@ -1,0 +1,48 @@
+package com.munizsantos.railtogether.domain.matching;
+
+import static com.munizsantos.railtogether.domain.ConnectionFixtures.connection;
+import static com.munizsantos.railtogether.domain.ConnectionFixtures.leg;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.munizsantos.railtogether.domain.model.Connection;
+import com.munizsantos.railtogether.domain.model.ConnectionPair;
+import java.time.Duration;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class PairMatcherTest {
+
+    private final PairMatcher matcher = new PairMatcher();
+
+    private static final Duration MAX_WAITING_TIME = Duration.ofMinutes(30);
+
+    @Test
+    void returnsEmptyListWhenOneListIsEmpty() {
+        var a = arrivingAt(60);
+
+        assertThat(matcher.match(List.of(a), List.of(), MAX_WAITING_TIME)).isEmpty();
+    }
+
+    @Test
+    void buildsAllCombinationsOfBothLists() {
+        var a1 = arrivingAt(80);
+        var a2 = arrivingAt(75);
+        var b1 = arrivingAt(60);
+        var b2 = arrivingAt(70);
+
+        assertThat(matcher.match(List.of(a1, a2), List.of(b1, b2), MAX_WAITING_TIME))
+                .containsExactlyInAnyOrder(
+                        new ConnectionPair(a1, b1),
+                        new ConnectionPair(a1, b2),
+                        new ConnectionPair(a2, b1),
+                        new ConnectionPair(a2, b2));
+    }
+
+    private static Connection arrivingAt(int arrival) {
+        return ride(0, arrival);
+    }
+
+    private static Connection ride(int departure, int arrival) {
+        return connection(leg("RE1", "A", "B", departure, arrival, false));
+    }
+}
