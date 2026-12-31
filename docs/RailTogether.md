@@ -318,15 +318,15 @@ port/       ConnectionProvider, StationProvider
 ### infrastructure
 ```
 transitous/
-TransitousClient                  HTTP-Aufrufe
-TransitousConnectionProvider      setzt ConnectionProvider um
-TransitousStationProvider         setzt StationProvider um
-TransitousMapper                  DTO → Domain
-dto/      GeocodeDto, PlaceDto, LegDto, ItineraryDto, PlanResponseDto
+    TransitousClient                  HTTP-Aufrufe
+    TransitousConnectionProvider      setzt ConnectionProvider um
+    TransitousStationProvider         setzt StationProvider um
+    TransitousMapper                  DTO → Domain
+    dto/      GeocodeDto, PlaceDto, LegDto, ItineraryDto, PlanResponseDto
 stationdata/
-EvaLookup                         Koordinaten → EVA-Nummer
+    EvaLookup                         Koordinaten → EVA-Nummer
 persistence/   (später)
-SavedTripEntity, SavedTripRepository
+    SavedTripEntity, SavedTripRepository
 ```
 
 ## Standardwerte
