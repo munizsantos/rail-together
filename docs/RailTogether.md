@@ -90,13 +90,12 @@ Nur für Direktverbindungen `maxTransfers=0` setzen.
 **200**
 ```json
 [
-    {
-    "id": string,
-    "name": string,
-    "lat": double,
-    "lon": double
-    },
-    ...
+  {
+    "id": "de-DELFI_000008400058",
+    "name": "Amsterdam Centraal",
+    "lat": 52.379,
+    "lon": 4.900
+  }
 ]
 ```
 **400** Bad Request
@@ -271,7 +270,12 @@ List<Connection> filter(List<Connection> connections, double maxDetourFactor)
 List<Connection> findConnections(String fromId, String toId, Duration searchWindow, Instant latestArrival, int maxTransfers)
 ```
 
-`ConnectionProvider` liefert nur Verbindungen mit endTime ≤ latestArrival und frühestens latestArrival − searchWindow.
+`ConnectionProvider` liefert nur Verbindungen, deren Ankunft (`endTime`) im Zeitfenster
+von `latestArrival − searchWindow` bis `latestArrival` liegt (beide Grenzen eingeschlossen):
+
+`latestArrival − searchWindow ≤ endTime ≤ latestArrival`
+
+Beispiel: bei latestArrival 18:00 und searchWindow 1 Stunde sind Ankünfte von 17:00 bis 18:00 gültig.
 
 `StationProvider`
 
